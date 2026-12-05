@@ -1,4 +1,4 @@
-"""ZTE Manager v0.8.2: HAOS Ingress, local UI and explicitly approved ZTE Goform writes."""
+"""ZTE Manager v0.8.3: HAOS Ingress, local UI and explicitly approved ZTE Goform writes."""
 import ipaddress
 import json
 import os
@@ -19,9 +19,10 @@ from mqtt_probe import publish_probe, publish_dns_probe, MQTTProbeError
 from dns_option6_probe import probe_dns_option6
 from migration_inventory import capture_inventory, publish_inventory
 from static_binding_test import listen_once as listen_static_binding_test
+from reservation_capacity_test import run as test_reservation_capacity, CONFIRM as CAPACITY_CONFIRM
 from static_reservations import validated_rows, prepare as prepare_reservation, execute as execute_reservation, reject_active_ip_collision
 
-VERSION = "0.8.2"
+VERSION = "0.8.3"
 HERE = Path(__file__).resolve().parent
 OPTIONS = Path(os.environ.get("ZTE_OPTIONS_PATH", "/data/options.json"))
 AUDIT = Path(os.environ.get("ZTE_AUDIT_PATH", "/data/zte_audit.jsonl"))
@@ -662,9 +663,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.response(200, {"write_enabled": enabled, "experimental_writes": enabled,
                                           "write_mode_source": "session"})
             o = options()
-            if self.path in ("/api/static_prepare", "/api/static_apply", "/api/prepare", "/api/apply"):
+            if self.path in ("/api/reservation_capacity_test", "/api/static_prepare", "/api/static_apply", "/api/prepare", "/api/apply"):
                 if not o["write_enabled"] or not o["experimental_writes"]:
                     raise ValueError("Write zaključan: uključi write mode tipkom u Manageru")
+            if self.path == "/api/reservation_capacity_test":
+                if data != {"confirmation": CAPACITY_CONFIRM}:
+                    raise ValueError("Capacity test confirmation required")
+                with ROUTER_LOCK:
+                    result = test_reservation_capacity(connect(o))
+                safe_log("reservation_capacity_test", result["status"])
+                return self.response(200, result)
             if self.path == "/api/static_prepare":
                 action=str(data.get("action",""))
                 values=data.get("values",{})

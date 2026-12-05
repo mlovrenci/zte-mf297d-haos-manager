@@ -1,3 +1,7 @@
+## 0.8.3
+
+- Add an explicitly confirmed fixed 9→10→11 DHCP reservation capacity test with automatic cleanup and independent readback. Regular reservation limit remains 10. No pool changes or reboot.
+
 ## 0.8.0
 
 - Add a separate, manual, firmware-gated GET-only B08 `queryAccessPointInfo` route with strict server-side projection. Only four known chip/access-point pairs and bounded non-secret flags, max-station count and known authentication codes can leave the app; SSIDs, passwords, raw records and error bodies are never returned.
