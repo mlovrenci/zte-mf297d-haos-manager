@@ -27,7 +27,6 @@ const ZteDemo = (() => {
     if(num(l.gateway)>=num(l.start)&&num(l.gateway)<=num(l.end))throw Error('Gateway ne smije biti u DHCP rasponu.');
     if(!Number.isInteger(l.lease)||l.lease<1||l.lease>168)throw Error('Lease mora biti 1–168 sati.');
     if(s.dns.mode==='manual'&&(!ip(s.dns.primary)||(s.dns.secondary&&!ip(s.dns.secondary))))throw Error('Upiši valjanu DNS adresu.');
-    if(s.reservations.length>10)throw Error('Najviše 10 rezervacija.');
     const ips=new Set(),macs=new Set();
     for(const r of s.reservations){
       if(!r.name.trim()||r.name.length>32)throw Error('Naziv mora imati 1–32 znaka.');

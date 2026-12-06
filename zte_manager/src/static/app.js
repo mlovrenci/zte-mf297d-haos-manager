@@ -129,7 +129,7 @@ async function dhcpInventory(){
       const body=rows.map((row,i)=>`<tr><td>${i+1}</td>${columns.map(([key])=>`<td>${escapeHTML(String(row[key]??''))}</td>`).join('')}<td><button type="button" class="danger" data-delete-static="${escapeHTML(row.mac||'')}" aria-label="Obriši rezervaciju ${escapeHTML(row.mac||'')}">Obriši</button></td></tr>`).join('');
       $('reservationsBox').innerHTML=rows.length?`<div class="reservation-wide reservation-scroll"><table class="reservation-table"><thead><tr><th>#</th>${head}<th>Radnja</th></tr></thead><tbody>${body}</tbody></table></div>`:'<p class="hint">Router je vratio praznu listu rezervacija.</p>';
       $('reservationsBox').querySelectorAll('[data-delete-static]').forEach(btn=>btn.onclick=()=>prepareStatic('delete',{mac:btn.dataset.deleteStatic}));
-      $('staticCapacity').textContent=`Zauzeto ${rows.length} od 10 rezervacija · ${Math.max(0,10-rows.length)} slobodnih mjesta.`;
+      $('staticCapacity').textContent=`Spremljeno ${rows.length} rezervacija. Maksimalni kapacitet routera nije potvrđen; svaki upis provjerava cijelu listu.`;
     }else{
       $('reservationsBox').textContent='Rezervacije nije moguće očitati. Pokušaj ponovno.';
     }

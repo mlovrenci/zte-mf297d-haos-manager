@@ -37,9 +37,40 @@ class Tests(unittest.TestCase):
         r=mod.execute(self.router,p,self.groups,mod.validated_rows(self.router))
         self.assertEqual('verified',r['status']);self.assertEqual(8,r['after_count'])
         self.assertEqual(self.rows[0]['mac']+';',self.router.sent[0]['mac_addr'])
-    def test_full(self):
+    def test_eleventh_allowed_and_verified(self):
         self.router.rows.append({'mac':'02:00:00:00:00:FE','ip':'192.168.1.250'})
-        with self.assertRaises(ValueError):mod.prepare('add',self.payload(),self.groups,mod.validated_rows(self.router))
+        rows=mod.validated_rows(self.router)
+        plan=mod.prepare('add',self.payload(),self.groups,rows)
+        result=mod.execute(self.router,plan,self.groups,rows)
+        self.assertEqual('verified',result['status'])
+        self.assertEqual(11,result['after_count'])
+    def test_capacity_rejection_not_verified(self):
+        plan=mod.prepare('add',self.payload(),self.groups,self.rows)
+        self.router._request=lambda *args: {'result':'failure'}
+        result=mod.execute(self.router,plan,self.groups,self.rows)
+        self.assertEqual('uncertain',result['status'])
+        self.assertFalse(result['confirmed'])
+    def test_add_displacing_existing_pair_not_verified(self):
+        plan=mod.prepare('add',self.payload(),self.groups,self.rows)
+        original=self.router._request
+        def displace(*args):
+            reply=original(*args)
+            self.router.rows.pop(0)
+            return reply
+        self.router._request=displace
+        result=mod.execute(self.router,plan,self.groups,self.rows)
+        self.assertEqual('uncertain',result['status'])
+        self.assertFalse(result['confirmed'])
+    def test_delete_changing_unrelated_pair_not_verified(self):
+        plan=mod.prepare('delete',{'mac':self.rows[0]['mac']},self.groups,self.rows)
+        original=self.router._request
+        def corrupt(*args):
+            reply=original(*args)
+            self.router.rows[0]['ip']='192.168.1.99'
+            return reply
+        self.router._request=corrupt
+        result=mod.execute(self.router,plan,self.groups,self.rows)
+        self.assertEqual('uncertain',result['status'])
     def test_collision_mac(self):
         p=self.payload();p['mac']=self.rows[0]['mac']
         with self.assertRaises(ValueError):mod.prepare('add',p,self.groups,self.rows)

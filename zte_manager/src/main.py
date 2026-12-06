@@ -1,4 +1,4 @@
-"""ZTE Manager v0.8.3: HAOS Ingress, local UI and explicitly approved ZTE Goform writes."""
+"""ZTE Manager v0.8.4: HAOS Ingress, local UI and explicitly approved ZTE Goform writes."""
 import ipaddress
 import json
 import os
@@ -22,7 +22,7 @@ from static_binding_test import listen_once as listen_static_binding_test
 from reservation_capacity_test import run as test_reservation_capacity, CONFIRM as CAPACITY_CONFIRM
 from static_reservations import validated_rows, prepare as prepare_reservation, execute as execute_reservation, reject_active_ip_collision
 
-VERSION = "0.8.3"
+VERSION = "0.8.4"
 HERE = Path(__file__).resolve().parent
 OPTIONS = Path(os.environ.get("ZTE_OPTIONS_PATH", "/data/options.json"))
 AUDIT = Path(os.environ.get("ZTE_AUDIT_PATH", "/data/zte_audit.jsonl"))

@@ -92,7 +92,8 @@ def prepare(action, values, groups, rows):
     gw,network=validate_router(groups)
     if action not in ("add","delete"):raise ValueError("Nepodržana radnja")
     if action=="add":
-        if len(rows)>=10:raise ValueError("ZTE podržava najviše 10 MAC-IP rezervacija")
+        # Stock UI's ten-slot setting is not a backend limit (live 11 verified).
+        # Let the router decide capacity; verify the entire resulting pair set.
         mac=canonical_mac(values.get("mac"))
         try:ip=ipaddress.IPv4Address(str(values.get("ip","")))
         except ValueError as exc:raise ValueError("Nevaljana IPv4 adresa") from exc
@@ -144,8 +145,12 @@ def execute(client, plan, groups, rows):
     except Exception as exc:
         return {"status":"uncertain","accepted":accepted,"error":send_error,
                 "read_error_type":type(exc).__name__,"note":"Provjera nakon upisa nije uspjela; ne ponavljaj radnju bez pregleda liste."}
-    exists=any(r["mac"]==plan["mac"] and r["ip"]==plan["ip"] for r in after)
-    confirmed=exists if plan["action"]=="add" else not exists
+    expected={(r["mac"],r["ip"]) for r in rows}
+    target=(plan["mac"],plan["ip"])
+    if plan["action"]=="add":expected.add(target)
+    else:expected.remove(target)
+    actual={(r["mac"],r["ip"]) for r in after}
+    confirmed=actual==expected
     return {"status":"verified" if confirmed else "uncertain","accepted":accepted,
             "confirmed":confirmed,"before_count":plan["before_count"],"after_count":len(after),
             "error":send_error,"note":"Provjera rezervacija uspješna" if confirmed else "Upis nije potvrđen; ponovno očitaj listu prije ponavljanja."}

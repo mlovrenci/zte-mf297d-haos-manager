@@ -1,3 +1,8 @@
+## 0.8.4
+- Remove the unsupported ten-reservation limit from live writes and demo UI.
+- Verify the exact complete MAC/IP set after every reservation mutation, including preservation of unrelated entries.
+- Show actual saved count without claiming a firmware maximum.
+
 ## 0.8.3
 
 - Add an explicitly confirmed fixed 9→10→11 DHCP reservation capacity test with automatic cleanup and independent readback. Regular reservation limit remains 10. No pool changes or reboot.
